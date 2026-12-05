@@ -135,6 +135,12 @@ export async function main() {
   if (failed.length) console.log('no data for:', failed.join(', '));
   if (ok === 0) throw new Error('No price data for any ticker');
   if (!DRY_RUN) await gistSaveState(state);
+
+  // Manual runs (Run workflow button) also send a short status message, so you can confirm Telegram works.
+  if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+    const extra = failed.length ? `, ${failed.length} ללא נתונים (${failed.join(', ')})` : '';
+    await tgSend(`✅ בדיקת התראות ידנית: נבדקו ${ok} ניירות${extra}`);
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
