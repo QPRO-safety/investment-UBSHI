@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<title>Investment Agent v43</title>
+<title>Investment Agent v45</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
 <!-- iPhone PWA -->
@@ -85,6 +85,13 @@ html,body{height:100%;background:var(--bg0);color:var(--t1);font-family:var(--fo
 .stat-label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);margin-bottom:8px}
 .stat-val{font-family:var(--font-mono);font-size:21px;font-weight:600;line-height:1;color:var(--t1)}
 .stat-sub{font-family:var(--font-mono);font-size:12px;margin-top:5px;color:var(--t2)}
+.es-grid{display:grid;grid-template-columns:repeat(3,minmax(200px,250px));gap:12px;margin-bottom:12px;justify-content:start}
+.es-box{padding:12px 14px}
+.es-unv{border:2px solid var(--blue,#2b6cb0)}
+.es-lbl{font-size:12px;color:var(--t3)}
+.es-val{font-family:var(--font-mono);font-weight:600;color:var(--t1);white-space:nowrap}
+.es-num{font-size:17px}
+.es-unit{font-size:11px;font-weight:400;color:var(--t3);margin:0 3px}
 
 /* ═══════ TABLES ═══════ */
 .tbl-wrap{background:#f4f9fe;border:1px solid var(--border);border-radius:10px;overflow:auto;box-shadow:var(--shadow)}
@@ -279,7 +286,7 @@ select.fi{cursor:pointer}
   /* ── Stat grid: 1 column on very small screens ── */
   .stat-grid-2{grid-template-columns:1fr 1fr}
   /* Employee shares: 3 cols on mobile */
-  #sdxStats{grid-template-columns:repeat(3,1fr)!important}
+  #sdxStats{grid-template-columns:1fr!important}
 
   /* ── Table scroll hint ── */
   .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -347,7 +354,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   ">
     <div style="font-size:40px;margin-bottom:8px">📈</div>
     <div style="font-size:22px;font-weight:700;color:#0d1e35;margin-bottom:4px">Invest<span style="color:#1460ae">.</span>Agent</div>
-    <div style="font-family:monospace;font-size:11px;color:#7a9ab8;margin-bottom:28px;letter-spacing:.1em">PORTFOLIO · v43</div>
+    <div style="font-family:monospace;font-size:11px;color:#7a9ab8;margin-bottom:28px;letter-spacing:.1em">PORTFOLIO · v45</div>
 
     <div style="text-align:right;margin-bottom:6px">
       <label style="font-size:12px;color:#3a5470;font-weight:600">סיסמה</label>
@@ -422,7 +429,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 <div class="sidebar" id="sidebar">
   <div class="logo">
     <div class="logo-name">Invest<span class="logo-dot">.</span>Agent</div>
-    <div class="logo-sub">PORTFOLIO · v43</div>
+    <div class="logo-sub">PORTFOLIO · v45</div>
   </div>
   <div class="nav">
     <div class="nav-section">ראשי</div>
@@ -547,9 +554,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <th onclick="sortHoldings('pl')" style="cursor:pointer">רווח/הפסד ₪ ⇅</th>
           <th onclick="sortHoldings('ret')" style="cursor:pointer">תשואה % ⇅</th>
           <th onclick="sortHoldings('rsi')" style="cursor:pointer">RSI ⇅</th>
-          <th>MA150</th><th>MA200</th><th>AI</th>
+          <th>MA150</th><th>Stop לפי MA150</th><th>MA200</th><th>AI</th>
         </tr></thead>
-        <tbody id="holdingsBody"><tr><td colspan="15" style="text-align:center;padding:40px;color:var(--t3)">טוען...</td></tr></tbody>
+        <tbody id="holdingsBody"><tr><td colspan="16" style="text-align:center;padding:40px;color:var(--t3)">טוען...</td></tr></tbody>
       </table>
     </div>
 
@@ -651,13 +658,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <th onclick="sortPortfolio('ret')" style="cursor:pointer">תשואה % ⇅</th>
           <th onclick="sortPortfolio('ann')" style="cursor:pointer">תשואה שנתית ⇅</th>
           <th onclick="sortPortfolio('ma150')" style="cursor:pointer">MA150 ⇅</th>
+          <th>Stop לפי MA150</th>
           <th>MA200</th>
           <th onclick="sortPortfolio('rsi')" style="cursor:pointer">RSI ⇅</th>
           <th onclick="sortPortfolio('target')" style="cursor:pointer">יעד מכירה ⇅</th>
           <th onclick="sortPortfolio('stop')" style="cursor:pointer">סטופ לוס ⇅</th>
           <th>שכבות</th><th></th>
         </tr></thead>
-        <tbody id="portfolioFullBody"><tr><td colspan="20" style="text-align:center;padding:40px;color:var(--t3)">טוען...</td></tr></tbody>
+        <tbody id="portfolioFullBody"><tr><td colspan="21" style="text-align:center;padding:40px;color:var(--t3)">טוען...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -742,13 +750,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   <div class="pb">
 
     <!-- SDX Summary -->
-    <div class="stat-grid" id="sdxStats" style="margin-bottom:8px;grid-template-columns:repeat(6,1fr)">
-      <div class="stat"><div class="stat-label">SDX — זמין למכירה</div><div class="stat-val" id="sdxAvailQty">—</div><div class="stat-sub" id="sdxAvailVal">SW.PA</div></div>
-      <div class="stat"><div class="stat-label">SDX — מחיר נוכחי</div><div class="stat-val" id="sdxCurrentPrice">—</div><div class="stat-sub" id="sdxPriceChg">EUR</div></div>
-      <div class="stat"><div class="stat-label">SDX — שווי כיום</div><div class="stat-val" id="sdxTotalVal">—</div><div class="stat-sub" id="sdxTotalILS">—</div></div>
-      <div class="stat"><div class="stat-label">PLX — זמין למכירה</div><div class="stat-val" id="plxAvailQty">—</div><div class="stat-sub" id="plxAvailVal">PLXP.XC</div></div>
-      <div class="stat"><div class="stat-label">PLX — מחיר נוכחי</div><div class="stat-val" id="plxCurrentPrice">—</div><div class="stat-sub" id="plxPriceChg">EUR</div></div>
-      <div class="stat"><div class="stat-label">PLX — שווי כיום</div><div class="stat-val" id="plxTotalVal">—</div><div class="stat-sub" id="plxTotalILS">—</div></div>
+    <div class="es-grid" id="sdxStats">
+      <div class="stat es-box "><div class="stat-label" style="margin-bottom:6px">SDX · סודקסו — זמין למכירה</div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;"><span class="es-lbl">כמות</span><span class="es-val" id="sdxAvailQty">—</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--border);"><span class="es-lbl">שווי ביורו</span><span class="es-val" id="sdxAvailVal">—</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--border);"><span class="es-lbl">מחיר מניה</span><span class="es-val" id="sdxAvailPrice">—</span></div></div>
+      <div class="stat es-box es-unv"><div class="stat-label" style="margin-bottom:6px">SDX · סודקסו — טרם הבשילו</div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;"><span class="es-lbl">כמות</span><span class="es-val" id="sdxUnvQty">—</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--border);"><span class="es-lbl">שווי ביורו</span><span class="es-val" id="sdxUnvVal">—</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--border);"><span class="es-lbl">מחיר מניה</span><span class="es-val" id="sdxUnvPrice">—</span></div><div class="es-guar" id="sdxUnvGuar" style="font-size:11px;color:var(--t2);margin-top:4px;text-align:left">&nbsp;</div></div>
+      <div class="stat es-box "><div class="stat-label" style="margin-bottom:6px">PLX · פלוקסי — זמין למכירה</div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;"><span class="es-lbl">כמות</span><span class="es-val" id="plxAvailQty">—</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--border);"><span class="es-lbl">שווי ביורו</span><span class="es-val" id="plxAvailVal">—</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--border);"><span class="es-lbl">מחיר מניה</span><span class="es-val" id="plxAvailPrice">—</span></div></div>
     </div>
 
     <!-- Tabs -->
@@ -1036,7 +1041,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <button class="btn btn-ghost" onclick="importAllData()">📥 ייבוא נתונים (JSON)</button>
         <button class="btn btn-red" onclick="resetAllData()">🗑 איפוס מלא</button>
       </div>
-      <div style="margin-top:12px;font-size:12px;color:var(--t3)">גרסת אפליקציה: v26 · נתונים נשמרים מקומית + Gist אם מוגדר</div>
+      <div style="margin-top:12px;font-size:12px;color:var(--t3)">גרסת אפליקציה: <span id="appVerLabel">v45</span> · נתונים נשמרים מקומית + Gist אם מוגדר</div>
     </div>
   </div>
 </div>
@@ -1051,7 +1056,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       <!-- Bank Import -->
       <div class="card">
         <div class="card-title">📥 ייבוא תיק מהבנק</div>
-        <p style="font-size:13px;color:var(--t2);margin-bottom:14px">הורד את קובץ האקסל מאתר הבנק ועלה אותו כאן. המערכת תזהה אוטומטית את הפורמט.</p>
+        <p style="font-size:13px;color:var(--t2);margin-bottom:14px">הורד את קבצי "תיק עדכני" מהבנק (אפשר לבחור את ארבעת הקבצים יחד). האות של החשבון (א׳/ב׳/ג׳/ד׳) צריכה להופיע בשם הקובץ. תוצג תצוגה מקדימה של השינויים — רק אחרי אישור שלך משהו נשמר.</p>
         <div class="fg">
           <label class="fl">חשבון יעד</label>
           <select class="fi" id="importAccount">
@@ -1076,7 +1081,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           <div style="font-size:32px;margin-bottom:10px">📂</div>
           <div style="font-weight:600;color:var(--t1)">גרור קובץ Excel לכאן</div>
           <div style="font-size:12px;color:var(--t3);margin-top:6px">או לחץ לבחירת קובץ · XLS / XLSX</div>
-          <input type="file" id="bankFileInput" accept=".xls,.xlsx,.csv" style="display:none" onchange="handleBankImport(this)"/>
+          <input type="file" id="bankFileInput" accept=".xls,.xlsx" multiple style="display:none" onchange="handleBankImport(this)"/>
         </div>
         <div id="importStatus" style="margin-top:12px"></div>
       </div>
@@ -1351,7 +1356,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 // ═══════════════════════════════════════════════════════
 //  CONFIG & API KEYS (hardcoded + user override)
 // ═══════════════════════════════════════════════════════
-const APP_VERSION = 'v43';
+const APP_VERSION = 'v45';
+document.addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('appVerLabel'); if(el) el.textContent=APP_VERSION;});
 const REFRESH_INTERVAL = 60;
 const CLAUDE_MODEL = 'claude-sonnet-4-20250514';
 
@@ -1587,7 +1593,48 @@ function analyzeSimple(closes) {
     if(p<ma200)status='WEAK';
     if(ma50&&ma150&&p>ma50&&ma50>ma150&&ma150>ma200&&rsi<65)status='STRONG';
   }
-  return{price:p,ma50,ma150,ma200,rsi,support:sup,resistance:res,status};
+  const ma150Prev=closes.length>=160?calcMA(closes.slice(0,-10),150):null; // MA150 ten trading days ago -> slope
+  return{price:p,ma50,ma150,ma150Prev,ma200,rsi,support:sup,resistance:res,status};
+}
+
+// ── MA150 helpers: above/below badge, slope, stop level ──
+function ma150Info(a, price){
+  if(!a || !a.ma150) return null;
+  const p = (price!=null) ? price : a.price;
+  if(p==null) return null;
+  const gap = (p - a.ma150) / a.ma150 * 100;                 // % distance of price from MA150
+  const risk = (a.ma150 - p) / p * 100;                      // % move from price down to MA150 (stop distance)
+  const slopePct = a.ma150Prev ? (a.ma150 - a.ma150Prev) / a.ma150Prev * 100 : null;
+  return { gap, risk, above: p >= a.ma150, slopePct, rising: slopePct==null ? null : slopePct > 0 };
+}
+function ma150Badge(a, price){
+  const i = ma150Info(a, price); if(!i) return '';
+  const col = i.above ? 'var(--green)' : 'var(--red)';
+  const sl = i.rising==null ? '' : `<span title="שיפוע ממוצע 150 ב-10 ימי מסחר: ${i.slopePct.toFixed(2)}%" style="margin-inline-start:4px">${i.rising?'↗':'↘'}</span>`;
+  return `<div style="font-size:10px;font-weight:600;color:${col}">${i.above?'▲':'▼'} ${Math.abs(i.gap).toFixed(1)}%${sl}</div>`;
+}
+function ma150StopCell(a, price, cur){
+  const i = ma150Info(a, price); if(!i) return '<span style="color:var(--t3)">—</span>';
+  if(!i.above) return `<span style="color:var(--red);font-weight:600" title="המחיר מתחת לממוצע 150 — אזור יציאה">⚠ מתחת</span><div style="font-size:10px;color:var(--t3)">${fmtCur(a.ma150,cur,2)}</div>`;
+  return `<span style="font-weight:600">${fmtCur(a.ma150,cur,2)}</span><div style="font-size:10px;color:var(--t3)">${i.risk.toFixed(1)}%</div>`;
+}
+const MA_CACHE_KEY = 'ia_ma_cache';
+function loadMaCache(){ return LS.get(MA_CACHE_KEY, {}); }   // saved WITHOUT triggering a Gist save: it rides along with the next normal save
+function saveMaCacheEntry(ticker, a){
+  if(!ticker || !a) return;
+  const c = loadMaCache();
+  c[ticker] = { ts: Date.now(), price:a.price, ma50:a.ma50, ma150:a.ma150, ma150Prev:a.ma150Prev, ma200:a.ma200, rsi:a.rsi, support:a.support, resistance:a.resistance, status:a.status };
+  LS.set(MA_CACHE_KEY, c);
+}
+function maFromCache(ticker){ const e = loadMaCache()[ticker]; return e ? { ...e } : null; }
+function mergeMaCache(incoming){
+  if(!incoming || typeof incoming!=='object') return 0;
+  const c = loadMaCache(); let n = 0;
+  for(const [t,e] of Object.entries(incoming)){
+    if(e && e.ts && (!c[t] || (c[t].ts||0) < e.ts)){ c[t] = e; n++; }
+  }
+  if(n) LS.set(MA_CACHE_KEY, c);
+  return n;
 }
 
 function buildProfile(closes,quote){
@@ -1819,7 +1866,7 @@ async function refreshAll(){
   portfolioData=securities.map(s=>({
     ...s,
     avgCost:secAvgCost(s), totalQty:secTotalQty(s), totalCost:secTotalCost(s), cachedAt:null, isStale:false,
-    price:null, quote:null, hist:null, analysis:null, marketVal:null, pl:null, ret:null
+    price:null, quote:null, hist:null, analysis:maFromCache(s.ticker), marketVal:null, pl:null, ret:null
   }));
   applyAccountFilter();
   renderWatchlist(portfolioData.filter(r=>r.list==='watchlist'));
@@ -1830,14 +1877,15 @@ async function refreshAll(){
   let done=0;
   await Promise.all(securities.map(async s=>{
     try{
-      const q=await fetchQuote(s.ticker);
+      // Securities without a live feed (Israeli funds/bonds imported from the bank file) use the price stored from the file
+      const q = s.noLive ? {price:s.manualPrice, change:0, changePct:0, isStale:true, cachedAt:s.priceDate||''} : await fetchQuote(s.ticker);
       const idx=portfolioData.findIndex(r=>r.id===s.id);
       if(idx===-1)return;
       const avg=secAvgCost(s),qty=secTotalQty(s),cost=secTotalCost(s);
       const price=q?.price??null;
       const mv=price!=null?price*qty:null;
       const rates=getRates();
-      const curRate=s.currency==='EUR'?(rates.EUR||4.0):s.currency==='GBP'?(rates.GBP||4.6):(rates.USD||3.65);
+      const curRate=s.currency==='ILS'?1:s.currency==='EUR'?(rates.EUR||4.0):s.currency==='GBP'?(rates.GBP||4.6):(rates.USD||3.65);
       // P&L: use avgCost × remainingQty (not total bought cost)
       const remainingCost = avg * qty; // cost of remaining shares only
       const plNative = price!=null ? (price-avg)*qty : null;          // רווח/הפסד במטבע המניה
@@ -1853,11 +1901,10 @@ async function refreshAll(){
   // Apply current account filter
   const _h2 = portfolioData.filter(r=>r.list==='holdings');
   const _f2 = currentFilterAccount==='all' ? _h2 : _h2.filter(r=>r.account===currentFilterAccount);
-  renderHoldings(_f2);
+  applyAccountFilter(); // draws holdings + dashboard stats for the SELECTED account only
   renderWatchlist(portfolioData.filter(r=>r.list==='watchlist'));
   renderPortfolioFull(_h2);
   renderWatchlistFull(portfolioData.filter(r=>r.list==='watchlist'));
-  updateDashStats(_h2);
   updateEmpStats(); // Refresh SDX/PLX with live prices
 
   const upd=document.getElementById('lastUpdated');
@@ -1870,16 +1917,18 @@ async function refreshAll(){
 
 async function fetchHistoryBackground(securities){
   for(const s of securities){
+    if(s.noLive) continue;
     try{
       const hist=await fetchHistory(s.ticker,'1y');
       const closes=hist?.map(d=>d.close)||[];
       if(closes.length<20)continue;
       const a=analyzeSimple(closes);
+      saveMaCacheEntry(s.ticker,a);
       const idx=portfolioData.findIndex(r=>r.id===s.id);
       if(idx===-1)continue;
       portfolioData[idx]={...portfolioData[idx],hist,analysis:a};
       checkAlerts(s.ticker,portfolioData[idx].price,a);
-      renderHoldings(portfolioData.filter(r=>r.list==='holdings'));
+      applyAccountFilter();
       renderWatchlist(portfolioData.filter(r=>r.list==='watchlist'));
     }catch(e){}
     await new Promise(r=>setTimeout(r,400)); // rate limit spacing
@@ -1961,7 +2010,7 @@ function renderEmpSharesDashSummary(acc){
   // Show emp shares in holdings body
   const tbody = document.getElementById('holdingsBody');
   if(!tbody) return;
-  if(!all.length){ tbody.innerHTML='<tr><td colspan="15" style="text-align:center;padding:40px;color:var(--t3)">אין רשומות עבור '+acc+'</td></tr>'; return; }
+  if(!all.length){ tbody.innerHTML='<tr><td colspan="16" style="text-align:center;padding:40px;color:var(--t3)">אין רשומות עבור '+acc+'</td></tr>'; return; }
 
   tbody.innerHTML = all.map(r=>{
     const val = price ? price * r.qtyVest : null;
@@ -1975,7 +2024,7 @@ function renderEmpSharesDashSummary(acc){
       <td class="t-mono">${fmtCur(r.grantPrice,'EUR')}</td>
       <td class="t-mono">${price?fmtCur(price,'EUR'):'—'}</td>
       <td class="t-mono">${valILS?fmtILS(valILS,0):'—'}</td>
-      <td colspan="7"></td>
+      <td colspan="8"></td>
     </tr>`;
   }).join('');
 }
@@ -1989,7 +2038,7 @@ function rsiCol(r){if(r>75)return'var(--red)';if(r>60)return'var(--yellow)';if(r
 
 function renderHoldings(rows){
   const tbody=document.getElementById('holdingsBody');
-  if(!rows.length){tbody.innerHTML='<tr><td colspan="15" style="text-align:center;padding:40px;color:var(--t3)">אין אחזקות</td></tr>';return;}
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="16" style="text-align:center;padding:40px;color:var(--t3)">אין אחזקות</td></tr>';return;}
   // Apply sort
   const sortVal=(r)=>{
     if(holdingsSortKey==='name') return (r.name||r.ticker||'').toLowerCase();
@@ -2016,7 +2065,7 @@ function renderHoldings(rows){
   tbody.innerHTML=rows.map(r=>{
     const a=r.analysis;const cached=aiCache_[r.ticker];
     const days=holdingDays(secEarliestDate(r));
-    const ann=annualizedReturn(r.ret,days);
+    const ann=r.approxDate?null:annualizedReturn(r.ret,days);
     return`<tr onclick="openDetail('${r.ticker}')">
       <td onclick="event.stopPropagation()" style="width:60px"><div style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm" onclick="openEditSecurityModal('${r.id}')" title="עריכה">✏</button></div></td>
       <td><div style="font-weight:700">${r.ticker}</div><div style="font-size:11px;color:var(--t3)">${r.name||''}</div></td>
@@ -2031,7 +2080,8 @@ function renderHoldings(rows){
       <td><div class="t-mono ${clsPL(r.plILS)}" style="font-weight:600">${fmtILS(r.plILS,0)}</div>${ann?`<div style="font-size:10px;color:var(--t3)">${ann}%/שנה</div>`:''}</td>
       <td class="t-mono ${clsPL(r.ret)}">${fmtPct(r.ret)}</td>
       <td>${a?.rsi!=null?`<span style="font-family:var(--font-mono);font-size:12px;color:${rsiCol(a.rsi)}">${a.rsi.toFixed(1)}</span>`:'—'}</td>
-      <td class="t-mono" style="font-size:11px;color:var(--t2)">${a?.ma150?fmtCur(a.ma150,r.currency,0):'—'}</td>
+      <td class="t-mono" style="font-size:11px;color:var(--t2)">${a?.ma150?fmtCur(a.ma150,r.currency,0):'—'}${ma150Badge(a,r.price)}</td>
+      <td class="t-mono" style="font-size:11px">${ma150StopCell(a,r.price,r.currency)}</td>
       <td class="t-mono" style="font-size:11px;color:var(--t2)">${a?.ma200?fmtCur(a.ma200,r.currency,0):'—'}</td>
       <td id="ai-cell-${r.ticker}">${cached?renderAICell(cached.result):`<button class="btn btn-ghost btn-sm" style="font-size:11px;padding:3px 8px" onclick="event.stopPropagation();runAIForTicker('${r.ticker}')">🤖 AI</button>`}</td>
       
@@ -2055,7 +2105,7 @@ function renderWatchlist(rows){
       <td class="t-mono ${clsPL(r.quote?.changePct)}">${fmtPct(r.quote?.changePct)}</td>
       <td>${a?.rsi!=null?`<span style="font-family:var(--font-mono);font-size:12px;color:${rsiCol(a.rsi)}">${a.rsi.toFixed(1)}</span>`:'—'}</td>
       <td class="t-mono" style="font-size:11px">${a?.ma50?fmtCur(a.ma50,r.currency,0):'—'}</td>
-      <td class="t-mono" style="font-size:11px">${a?.ma150?fmtCur(a.ma150,r.currency,0):'—'}</td>
+      <td class="t-mono" style="font-size:11px">${a?.ma150?fmtCur(a.ma150,r.currency,0):'—'}${ma150Badge(a,r.price)}</td>
       <td class="t-mono" style="font-size:11px">${a?.ma200?fmtCur(a.ma200,r.currency,0):'—'}</td>
       <td>${trendBadge}</td>
       <td id="ai-cell-${r.ticker}">${cached?`<div style="font-weight:700;color:${aiCol}">${aiAction?.replace('_',' ')||'—'}<div style="font-size:10px;color:var(--t3);font-weight:400">${cached.result.confidence}% ביטחון</div></div>`:`<button class="btn btn-ghost btn-sm" style="font-size:11px;padding:3px 8px" onclick="event.stopPropagation();runAIForTicker('${r.ticker}')">🤖 תזמון AI</button>`}</td>
@@ -2068,7 +2118,7 @@ function renderWatchlist(rows){
 function renderPortfolioFull(rows){
   const tbody=document.getElementById('portfolioFullBody');if(!tbody)return;
   const filtered=currentPortfolioTab==='all'?rows:rows.filter(r=>r.account===currentPortfolioTab);
-  if(!filtered.length){tbody.innerHTML='<tr><td colspan="19" style="text-align:center;padding:40px;color:var(--t3)">אין ניירות</td></tr>';return;}
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="20" style="text-align:center;padding:40px;color:var(--t3)">אין ניירות</td></tr>';return;}
   // Apply sort
   const pSortVal=(r)=>{
     if(portfolioSortKey==='name') return (r.name||r.ticker||'').toLowerCase();
@@ -2094,7 +2144,7 @@ function renderPortfolioFull(rows){
     return portfolioSortDir*((bv||0)-(av||0));
   });
   tbody.innerHTML=filtered.map(r=>{
-    const a=r.analysis;const days=holdingDays(secEarliestDate(r));const ann=annualizedReturn(r.ret,days);
+    const a=r.analysis;const days=holdingDays(secEarliestDate(r));const ann=r.approxDate?null:annualizedReturn(r.ret,days);
     const layerCount=r.layers?.length||0;
     return`<tr onclick="openDetail('${r.ticker}')">
       <td onclick="event.stopPropagation()" style="width:60px"><div style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm" onclick="openEditSecurityModal('${r.id}')" title="עריכה">✏</button></div></td>
@@ -2110,7 +2160,8 @@ function renderPortfolioFull(rows){
       <td class="t-mono ${clsPL(r.pl)}" style="font-weight:600">${fmtILS(r.pl,0)}</td>
       <td class="t-mono ${clsPL(r.ret)}">${fmtPct(r.ret)}</td>
       <td class="t-mono ${clsPL(parseFloat(ann))}">${ann?ann+'%':holdingLabel(days)}</td>
-      <td style="font-size:11px;color:var(--t2)">${a?.ma150?fmtCur(a.ma150,r.currency,0):'—'}</td>
+      <td style="font-size:11px;color:var(--t2)">${a?.ma150?fmtCur(a.ma150,r.currency,0):'—'}${ma150Badge(a,r.price)}</td>
+      <td style="font-size:11px">${ma150StopCell(a,r.price,r.currency)}</td>
       <td style="font-size:11px;color:var(--t2)">${a?.ma200?fmtCur(a.ma200,r.currency,0):'—'}</td>
       <td>${a?.rsi!=null?`<span style="font-size:12px;color:${rsiCol(a.rsi)}">${a.rsi.toFixed(1)}</span>`:'—'}</td>
       <td class="t-mono" style="color:var(--green)">${r.target?fmtCur(r.target,r.currency):'—'}</td>
@@ -2135,7 +2186,7 @@ function renderWatchlistFull(rows){
       <td class="t-mono ${clsPL(r.quote?.changePct)}">${fmtPct(r.quote?.changePct)}</td>
       <td>${a?.rsi!=null?`<span style="font-size:12px;color:${rsiCol(a.rsi)}">${a.rsi.toFixed(1)}</span>`:'—'}</td>
       <td class="t-mono" style="font-size:11px">${a?.ma50?fmtCur(a.ma50,r.currency,0):'—'}</td>
-      <td class="t-mono" style="font-size:11px">${a?.ma150?fmtCur(a.ma150,r.currency,0):'—'}</td>
+      <td class="t-mono" style="font-size:11px">${a?.ma150?fmtCur(a.ma150,r.currency,0):'—'}${ma150Badge(a,r.price)}</td>
       <td class="t-mono" style="font-size:11px">${a?.ma200?fmtCur(a.ma200,r.currency,0):'—'}</td>
       <td>${a?.status?`<span class="badge ${{STRONG:'b-green',OVERBOUGHT:'b-yellow',WEAK:'b-red',NEUTRAL:'b-blue'}[a.status]||'b-gray'}">${a.status}</span>`:'—'}</td>
       <td>${cached?`<div style="font-weight:700;color:${aiCol}">${aiAction?.replace('_',' ')||'—'}<br><span style="font-size:10px;font-weight:400;color:var(--t3)">${cached.result.confidence}%</span></div>`:`<button class="btn btn-ghost btn-sm" style="font-size:11px" onclick="event.stopPropagation();runAIForTicker('${r.ticker}')">🤖 AI</button>`}</td>
@@ -2698,7 +2749,6 @@ function saveJournalEntry(){
   applyAccountFilter();
   renderWatchlist(portfolioData.filter(r=>r.list==='watchlist'));
   renderPortfolioFull(portfolioData.filter(r=>r.list==='holdings'));
-  updateDashStats(portfolioData.filter(r=>r.list==='holdings'));
   refreshAll();
 }
 
@@ -3158,7 +3208,7 @@ async function runPortfolioSweep(){
     if(cell)cell.innerHTML=`<div class="dot-pulse"><span></span><span></span><span></span></div>`;
     try{const result=await callClaude(r.ticker,closes,r.quote,r.list==='holdings'?r:null,r.list);results.push({ticker:r.ticker,result});
       if(cell)cell.innerHTML=r.list==='holdings'?renderAICell(result):`<div style="font-weight:700;color:${actionColor(result.action)}">${result.action?.replace('_',' ')}<div style="font-size:10px;font-weight:400;color:var(--t3)">${result.confidence}%</div></div>`;
-      renderHoldings(portfolioData.filter(r=>r.list==='holdings'));renderWatchlist(portfolioData.filter(r=>r.list==='watchlist'));
+      applyAccountFilter();renderWatchlist(portfolioData.filter(r=>r.list==='watchlist'));
     }catch(e){if(cell)cell.innerHTML=`<span style="font-size:11px;color:var(--red)">שגיאה</span>`;}
   }
   const buys=results.filter(r=>r.result.action==='BUY').length,holds=results.filter(r=>['HOLD','WATCH'].includes(r.result.action)).length,sells=results.filter(r=>['SELL','SELL_PARTIAL'].includes(r.result.action)).length;
@@ -3174,7 +3224,7 @@ async function runSweepList(listType){
     const cell=document.getElementById(`ai-cell-${r.ticker}`);if(cell)cell.innerHTML=`<div class="dot-pulse"><span></span><span></span><span></span></div>`;
     try{const result=await callClaude(r.ticker,r.hist?.map(d=>d.close)||[],r.quote,listType==='holdings'?r:null,listType);
       if(cell)cell.innerHTML=listType==='holdings'?renderAICell(result):`<div style="font-weight:700;color:${actionColor(result.action)}">${result.action?.replace('_',' ')}<div style="font-size:10px;font-weight:400;color:var(--t3)">${result.confidence}%</div></div>`;
-      renderHoldings(portfolioData.filter(r=>r.list==='holdings'));renderWatchlist(portfolioData.filter(r=>r.list==='watchlist'));
+      applyAccountFilter();renderWatchlist(portfolioData.filter(r=>r.list==='watchlist'));
     }catch(e){if(cell)cell.innerHTML=`<span style="font-size:11px;color:var(--red)">שגיאה</span>`;}
   }
   renderLatestAnalyses();
@@ -3186,7 +3236,7 @@ async function runAIForTicker(ticker){
   const r=portfolioData.find(x=>x.ticker===ticker);if(!r)return;
   try{const result=await callClaude(ticker,r.hist?.map(d=>d.close)||[],r.quote,r.list==='holdings'?r:null,r.list);
     if(cell)cell.innerHTML=r.list==='holdings'?renderAICell(result):`<div style="font-weight:700;color:${actionColor(result.action)}">${result.action?.replace('_',' ')}<div style="font-size:10px;font-weight:400;color:var(--t3)">${result.confidence}%</div></div>`;
-    renderHoldings(portfolioData.filter(x=>x.list==='holdings'));renderWatchlist(portfolioData.filter(x=>x.list==='watchlist'));
+    applyAccountFilter();renderWatchlist(portfolioData.filter(x=>x.list==='watchlist'));
     renderLatestAnalyses();
   }catch(e){if(cell)cell.innerHTML=`<span style="font-size:11px;color:var(--red)">${e.message.slice(0,25)}</span>`;}
 }
@@ -3226,119 +3276,193 @@ function switchAgentTab(tab,btn){
 // ═══════════════════════════════════════════════════════
 function openImportBankModal(){showPage('import',document.querySelector('.nav-btn[onclick*="import"]'));}
 
-function handleBankImport(input){
-  const file=input.files[0];if(!file)return;
-  const account=document.getElementById('importAccount').value;
-  const status=document.getElementById('importStatus');
-  status.innerHTML=`<div class="infobox">⏳ קורא קובץ: ${file.name}...</div>`;
-
-  const reader=new FileReader();
-  reader.onload=(e)=>{
-    try{
-      const text=e.target.result;
-      // Try tab-separated first (Excel export format), then comma
-      const lines=text.split('\n').map(l=>l.trim()).filter(l=>l.length>0);
-      
-      // Find the header row — look for "שם נייר" or "שם"
-      let headerIdx=-1;
-      for(let i=0;i<Math.min(lines.length,10);i++){
-        if(lines[i].includes('שם נייר')||lines[i].includes('שם המניה')||lines[i].includes('שם הנייר')){
-          headerIdx=i; break;
-        }
-      }
-      
-      // Parse header to find column positions
-      const sep=lines[headerIdx]?.includes('\t')? '\t' : ',';
-      const headers=headerIdx>=0 ? lines[headerIdx].split(sep).map(h=>h.trim().replace(/"/g,'')) : [];
-      
-      // Column index finder
-      const col=(names)=>{
-        for(const n of names){
-          const idx=headers.findIndex(h=>h.includes(n));
-          if(idx>=0)return idx;
-        }
-        return -1;
-      };
-      
-      const iName=col(['שם נייר','שם המניה','שם הנייר','שם']);
-      const iISIN=col(['מספר נייר','מספר','ISIN','קוד']);
-      const iPrice=col(['שער אחרון','מחיר','שער']);
-      const iQty=col(['כמות','כמות בתיק']);
-      const iCostPrice=col(['שער עלות','עלות','מחיר עלות']);
-      const iCurrency=col(['מטבע']);
-      
-      const dataStart=headerIdx>=0 ? headerIdx+1 : 0;
-      let imported=0, skipped=0;
-      const preview=[];
-      const securities=loadSecurities();
-      
-      for(let i=dataStart;i<lines.length;i++){
-        const cols=lines[i].split(sep).map(c=>c.trim().replace(/"/g,''));
-        if(cols.length<3)continue;
-        
-        const name=iName>=0?cols[iName]:'';
-        const isin=iISIN>=0?cols[iISIN]:'';
-        const price=parseFloat(iPrice>=0?cols[iPrice]:cols[2])||0;
-        const qty=parseFloat(iQty>=0?cols[iQty]:cols[5])||0;
-        const costPrice=parseFloat(iCostPrice>=0?cols[iCostPrice]:0)||price;
-        const currency=iCurrency>=0?cols[iCurrency]:'ILS';
-        
-        if(!name||name==='סה"כ'||name==='סהכ'||name==='Total'||qty===0)continue;
-        
-        // Check if already exists
-        const exists=securities.find(s=>
-          (isin&&s.isin===isin)||
-          s.name===name||
-          (s.ticker&&name.toLowerCase().includes(s.ticker.toLowerCase()))
-        );
-        
-        if(exists){
-          skipped++;
-          preview.push({name,isin,qty,costPrice,currency,status:'קיים כבר'});
-          continue;
-        }
-        
-        // Generate ticker from ISIN or name
-        const ticker=isin||name.replace(/[^a-zA-Z0-9֐-׿]/g,'').slice(0,8)||('SEC'+Date.now());
-        
-        securities.push({
-          id:'imp_'+Date.now()+'_'+i,
-          ticker, name, isin, account, currency,
-          layers:[{date:new Date().toISOString().slice(0,10), qty, price:costPrice, payCurrency:currency, fee:0}],
-          target:null, stopLoss:null, notes:'יובא מהבנק '+new Date().toLocaleDateString('he-IL'),
-          list:'holdings'
-        });
-        imported++;
-        preview.push({name,isin,qty,costPrice,currency,status:'נוסף ✓'});
-      }
-      
-      saveSecurities(securities);
-      
-      // Show result with preview table
-      const previewHTML=preview.slice(0,20).map(p=>
-        `<tr><td>${p.name}</td><td>${p.isin||'—'}</td><td>${p.qty}</td><td>${p.costPrice}</td><td>${p.currency}</td><td style="color:${p.status.includes('✓')?'var(--green)':'var(--t3)'}">${p.status}</td></tr>`
-      ).join('');
-      
-      status.innerHTML=`
-        <div class="${imported>0?'successbox':'infobox'}">
-          ${imported>0?'✓':'ℹ'} יובאו <strong>${imported}</strong> ניירות חדשים לחשבון <strong>${account}</strong>${skipped>0?' · '+skipped+' קיימים כבר (לא שוכפלו)':''}
-        </div>
-        ${preview.length>0?`<div style="margin-top:10px;overflow:auto;max-height:200px">
-          <table style="width:100%;font-size:11px;border-collapse:collapse">
-            <thead><tr style="background:var(--bg2)"><th style="padding:4px 8px;text-align:right">שם</th><th>מספר</th><th>כמות</th><th>עלות</th><th>מטבע</th><th>סטטוס</th></tr></thead>
-            <tbody>${previewHTML}</tbody>
-          </table>
-        </div>`:''}
-      `;
-      
-      if(imported>0)refreshAll();
-    }catch(err){
-      status.innerHTML=`<div class="errbox">שגיאה בקריאת הקובץ: ${err.message}<br><small>נסה לשמור את הקובץ כ-CSV (ממופרד בטאבים) מ-Excel ולנסות שוב</small></div>`;
-      console.error(err);
-    }
-  };
-  reader.readAsText(file,'windows-1255');
+// ═══════════════════════════════════════════════════════
+//  BANK PORTFOLIO IMPORT (v45) — "תיק עדכני" snapshot files, one per account
+// ═══════════════════════════════════════════════════════
+let _bankPlan = null;
+const BANK_ALIASES = [ [/ARISTA NETWORKS/i,'ANET'], [/ALPHABET/i,'GOOG'] ];   // bank name -> app ticker (only when the bank number is not stored in the app yet)
+function bkEsc(t){ return String(t==null?'':t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function bkAliasTicker(name){ for(const [re,t] of BANK_ALIASES) if(re.test(name)) return t; return ''; }
+function bkAccountFromFile(fname){ const m = String(fname||'').match(/[אבגד]/); return m ? m[0] : ''; }
+function bkNum(v){ if(typeof v==='number') return v; const n = parseFloat(String(v==null?'':v).replace(/,/g,'')); return isNaN(n) ? 0 : n; }
+function bkFmt(n){ return Number(n).toLocaleString('en-US',{maximumFractionDigits:2}); }
+function bkGuessCurrency(fx){
+  const r = getRates(); let best='USD', bd=1e9;
+  for(const c of ['USD','EUR','GBP']){ const d = Math.abs(fx-(r[c]||0))/(r[c]||1); if(d<bd){ bd=d; best=c; } }
+  return best;
 }
+function bkReadFile(f){
+  return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>rej(new Error('קריאת הקובץ נכשלה')); fr.readAsArrayBuffer(f); });
+}
+
+function parseBankWorkbook(wb){
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null});
+  const txt = c => String(c==null?'':c).trim();
+  const hi = rows.findIndex(r => r && r.some(c=>txt(c)==='שם נייר') && r.some(c=>txt(c)==='מספר נייר'));
+  if(hi<0) throw new Error('לא נמצאה שורת הכותרת (שם נייר / מספר נייר). ודא שזה קובץ "תיק עדכני" של הבנק.');
+  const H = rows[hi].map(txt);
+  const ix = { name:H.indexOf('שם נייר'), num:H.indexOf('מספר נייר'), last:H.indexOf('שער אחרון'), qty:H.indexOf('כמות בתיק'),
+               valN:H.indexOf('שווי אחזקה במטבע הנייר'), valILS:H.indexOf('שווי אחזקה (₪)'), cost:H.indexOf('שער עלות') };
+  for(const [k,v] of Object.entries(ix)) if(v<0) throw new Error('חסרה עמודה בקובץ: '+k);
+  let date = new Date().toISOString().slice(0,10);
+  for(let i=0;i<hi;i++){
+    const t = (rows[i]||[]).map(txt).join(' ');
+    if(t.includes('תאריך נכונות')){ const m = t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) date = `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  }
+  const items = [];
+  for(let i=hi+1;i<rows.length;i++){
+    const r = rows[i]; if(!r) continue;
+    const name = txt(r[ix.name]), num = txt(r[ix.num]);
+    if(!name || !/^\d+$/.test(num)) continue;                       // skips blank / total rows
+    const qty=bkNum(r[ix.qty]), last=bkNum(r[ix.last]), valN=bkNum(r[ix.valN]), valILS=bkNum(r[ix.valILS]), cost=bkNum(r[ix.cost]);
+    if(!(qty>0)) continue;
+    const isILS = Math.abs(valN-valILS) <= Math.max(0.05, Math.abs(valILS)*0.001);   // value in security currency == value in shekels
+    const it = { name, num, qty, valILS, date, isILS };
+    if(isILS){ it.currency='ILS'; it.fx=1; it.price=last/100; it.cost=cost/100;      // Israeli prices are quoted in agorot / per 100 nominal
+               it.check = Math.abs(qty*it.price - valILS) <= Math.max(1, valILS*0.01); }
+    else { it.fx = valN ? valILS/valN : 0; it.currency = bkGuessCurrency(it.fx); it.price=last; it.cost=cost;
+           it.check = Math.abs(qty*last - valN) <= Math.max(1, Math.abs(valN)*0.01); }
+    items.push(it);
+  }
+  return { date, items };
+}
+
+function buildBankPlan(files){
+  const secs = loadSecurities(); const rows = [];
+  for(const f of files){
+    const used = new Set();
+    for(const it of f.items){
+      let m = secs.find(s=>s.list==='holdings' && s.account===f.account && String(s.isin||'')===it.num);
+      if(!m){ const al = bkAliasTicker(it.name); if(al) m = secs.find(s=>s.list==='holdings' && s.account===f.account && s.ticker===al); }
+      if(m){
+        used.add(m.id);
+        const appQty = secTotalQty(m);
+        const same = Math.abs(appQty-it.qty) < 0.5;
+        const costChanged = m.noLive && Math.abs(((m.layers||[])[0]||{}).price - it.cost) > 1e-9;
+        rows.push({ account:f.account, date:f.date, it, sec:m, appQty, kind: (same && !costChanged) ? 'same' : 'diff', action: m.noLive ? 'sync' : (same ? 'none' : 'skip') });
+      } else {
+        const tk = it.isILS ? 'IL'+it.num : bkAliasTicker(it.name);
+        rows.push({ account:f.account, date:f.date, it, kind:'new', ticker:tk, action:(it.isILS||tk) ? 'add' : 'skip' });
+      }
+    }
+    for(const s of secs){
+      if(s.list!=='holdings' || s.account!==f.account || used.has(s.id)) continue;
+      const q = secTotalQty(s); if(q<=0) continue;
+      rows.push({ account:f.account, date:f.date, kind:'gone', sec:s, appQty:q, action:'keep' });
+    }
+  }
+  rows.forEach((r,i)=>r.i=i);
+  return rows;
+}
+
+async function handleBankImport(input){
+  const files = Array.from(input.files||[]); if(!files.length) return;
+  const status = document.getElementById('importStatus');
+  status.innerHTML = `<div class="infobox">⏳ קורא ${files.length} קבצים...</div>`;
+  try{
+    const parsed = [];
+    for(const f of files){
+      const wb = XLSX.read(await bkReadFile(f), {type:'array'});
+      const {date, items} = parseBankWorkbook(wb);
+      const account = bkAccountFromFile(f.name) || document.getElementById('importAccount').value;
+      parsed.push({ file:f.name, account, date, items });
+    }
+    _bankPlan = { files:parsed, rows: buildBankPlan(parsed) };
+    renderBankPlan();
+  }catch(err){
+    status.innerHTML = `<div class="errbox">שגיאה בקריאת הקובץ: ${bkEsc(err.message)}</div>`;
+    console.error(err);
+  }
+}
+
+function setBankAct(i, v){ _bankPlan.rows[i].action = v; }
+function bkSel(r, opts){
+  return `<select class="fi" style="padding:3px 6px;font-size:12px" onchange="setBankAct(${r.i},this.value)">` +
+    opts.map(([v,l])=>`<option value="${v}" ${r.action===v?'selected':''}>${l}</option>`).join('') + `</select>`;
+}
+function bkRowHtml(r){
+  const it = r.it, warn = (it && !it.check) ? ` <span title="הערך בקובץ לא תואם כמות × מחיר — כדאי לבדוק" style="color:var(--orange)">⚠</span>` : '';
+  if(r.kind==='new'){
+    const tick = it.isILS ? `<span style="font-size:11px;color:var(--t3)">שקל · מחיר מהקובץ</span>`
+      : `<input class="fi" id="bkt_${r.i}" value="${bkEsc(r.ticker)}" placeholder="טיקר" style="width:90px;padding:3px 6px;font-size:12px;direction:ltr"/> <span style="font-size:11px;color:var(--t3)">${it.currency}</span>`;
+    return `<tr><td><span class="badge b-green">חדש</span></td><td>${bkEsc(it.name)}${warn}</td><td class="t-mono" style="font-size:11px">${it.num}</td><td class="t-mono">${bkFmt(it.qty)}</td><td>—</td><td>${tick} ${bkSel(r,[['add','הוסף'],['skip','דלג']])}</td></tr>`;
+  }
+  if(r.kind==='diff'){
+    const noLive = !!r.sec.noLive;
+    return `<tr><td><span class="badge ${noLive?'b-blue':'b-yellow'}">${noLive?'עדכון':'כמות שונה'}</span></td><td>${bkEsc(r.sec.name||r.sec.ticker)}${warn}</td><td class="t-mono" style="font-size:11px">${it.num}</td><td class="t-mono">${bkFmt(it.qty)}</td><td class="t-mono">${bkFmt(r.appQty)}</td><td>${noLive?'<span style="font-size:11px;color:var(--t3)">יתעדכן אוטומטית מהקובץ</span>':bkSel(r,[['skip','השאר כפי שהוא'],['adjust','תקן לפי הבנק']])}</td></tr>`;
+  }
+  const noLive = !!r.sec.noLive;
+  return `<tr><td><span class="badge b-red">נעלם מהקובץ</span></td><td>${bkEsc(r.sec.name||r.sec.ticker)}</td><td class="t-mono" style="font-size:11px">${bkEsc(r.sec.isin||'')}</td><td>—</td><td class="t-mono">${bkFmt(r.appQty)}</td><td>${bkSel(r, noLive ? [['keep','השאר'],['remove','הסר']] : [['keep','השאר'],['close','סגור כנמכר']])}</td></tr>`;
+}
+function renderBankPlan(){
+  const status = document.getElementById('importStatus'); const rows = _bankPlan.rows;
+  const accs = [...new Set(_bankPlan.files.map(f=>f.account))];
+  let html = `<div class="infobox" style="margin-bottom:10px">📋 תצוגה מקדימה — עדיין לא נשמר דבר. בדוק את השינויים ולחץ "אשר ייבוא". ניירות שהזנת ידנית (שכבות, טיקרים, יעדים, סטופ, הערות) לא נמחקים ולא נדרסים.</div>`;
+  for(const acc of accs){
+    const fs_ = _bankPlan.files.filter(f=>f.account===acc), rs = rows.filter(r=>r.account===acc);
+    const same = rs.filter(r=>r.kind==='same').length, show = rs.filter(r=>r.kind!=='same');
+    const dup = fs_.length>1 ? ` <span class="badge b-orange">⚠ ${fs_.length} קבצים לאותו חשבון</span>` : '';
+    html += `<div class="card" style="margin-bottom:12px"><div class="card-title">חשבון ${bkEsc(acc)} — ${fs_.map(f=>bkEsc(f.file)).join(', ')}${dup}</div>
+      <div style="font-size:12px;color:var(--t2);margin-bottom:8px">${fs_.reduce((n,f)=>n+f.items.length,0)} ניירות בקובץ (נכונות ל-${bkEsc(fs_[0].date)}) · ${same} תואמים ללא שינוי</div>`;
+    if(show.length){
+      html += `<div class="tbl-wrap" style="max-height:340px;overflow:auto"><table><thead><tr><th>סטטוס</th><th>נייר</th><th>מס׳ נייר</th><th>בקובץ</th><th>באפליקציה</th><th>פעולה</th></tr></thead><tbody>${show.map(bkRowHtml).join('')}</tbody></table></div>`;
+    } else html += `<div style="font-size:12px;color:var(--green)">✓ אין שינויים בחשבון הזה</div>`;
+    html += `</div>`;
+  }
+  html += `<div style="display:flex;gap:8px"><button class="btn btn-green" onclick="applyBankPlan()">✅ אשר ייבוא</button><button class="btn btn-ghost" onclick="cancelBankPlan()">ביטול</button></div>`;
+  status.innerHTML = html;
+}
+function cancelBankPlan(){ _bankPlan = null; document.getElementById('importStatus').innerHTML = ''; const fi = document.getElementById('bankFileInput'); if(fi) fi.value=''; }
+
+function applyBankPlan(){
+  if(!_bankPlan) return;
+  const rows = _bankPlan.rows, secs = loadSecurities(), byId = Object.fromEntries(secs.map(s=>[s.id,s]));
+  const st = { added:0, synced:0, adjusted:0, closed:0, removed:0, isin:0, skipped:0 };
+  try{ LS.set('ia_auto_backup', { ...gistPayload(), ts:new Date().toISOString() }); }catch(e){}
+  const removeIds = new Set(), added = [];
+  for(const r of rows){
+    if(r.kind==='new'){
+      if(r.action!=='add'){ st.skipped++; continue; }
+      const it = r.it;
+      const tk = ((document.getElementById('bkt_'+r.i)||{}).value || r.ticker || '').trim().toUpperCase();
+      if(!tk){ st.skipped++; continue; }
+      const base = { id:'imp_'+Date.now()+'_'+r.i, ticker:tk, name:it.name, isin:it.num, account:r.account, currency:it.currency,
+        layers:[{ date:r.date, qty:it.qty, price:it.cost, payCurrency:it.currency, fee:0, exchangeRate:it.fx }],
+        target:null, stopLoss:null, list:'holdings', sellLayers:[], approxDate:true,
+        notes:'יובא מהבנק '+r.date+' — עלות ממוצעת, תאריך קנייה לא ידוע' };
+      if(it.isILS){ base.noLive = true; base.manualPrice = it.price; base.priceDate = r.date; base.notes += ' · מחיר מהקובץ'; }
+      added.push(base); st.added++;
+      continue;
+    }
+    const s = byId[r.sec.id]; if(!s) continue;
+    if(r.kind==='gone'){
+      if(r.action==='remove'){ removeIds.add(s.id); st.removed++; }
+      else if(r.action==='close'){
+        (s.sellLayers = s.sellLayers||[]).push({ id:'bk_'+Date.now()+'_'+r.i, journalId:'', date:r.date, qty:r.appQty, price:0, currency:s.currency, tax:0, netAmount:0, brokerFee:0, reason:'נסגר לפי ייבוא בנק (לא מופיע בקובץ) — לעדכן מחיר מכירה' });
+        st.closed++;
+      }
+      continue;
+    }
+    // matched with a file row
+    if(!s.isin){ s.isin = r.it.num; st.isin++; }
+    if(s.noLive){                                    // snapshot-managed (Israeli) holding: keep in step with the file
+      s.manualPrice = r.it.price; s.priceDate = r.date;
+      if(r.kind==='diff'){ s.layers = [{ date:r.date, qty:r.it.qty, price:r.it.cost, payCurrency:'ILS', fee:0, exchangeRate:1 }]; s.sellLayers = []; st.synced++; }
+    } else if(r.kind==='diff' && r.action==='adjust'){
+      const d = r.it.qty - r.appQty;
+      if(d<0) (s.sellLayers = s.sellLayers||[]).push({ id:'bk_'+Date.now()+'_'+r.i, journalId:'', date:r.date, qty:-d, price:0, currency:s.currency, tax:0, netAmount:0, brokerFee:0, reason:'תיקון לפי ייבוא בנק — לעדכן מחיר מכירה' });
+      else (s.layers = s.layers||[]).push({ date:r.date, qty:d, price:r.it.cost, payCurrency:s.currency, fee:0, exchangeRate:r.it.fx });
+      st.adjusted++;
+    }
+  }
+  saveSecurities(secs.filter(s=>!removeIds.has(s.id)).concat(added));
+  _bankPlan = null;
+  const fi = document.getElementById('bankFileInput'); if(fi) fi.value='';
+  document.getElementById('importStatus').innerHTML = `<div class="infobox" style="color:var(--green)">✅ הייבוא הושלם: ${st.added} נוספו · ${st.synced} עודכנו · ${st.adjusted} תוקנו · ${st.closed} נסגרו · ${st.removed} הוסרו · ${st.isin} קיבלו מספר נייר · ${st.skipped} דולגו. הנתונים נשמרים ל-Gist אוטומטית.</div>`;
+  try{ refreshAll(); }catch(e){}
+}
+
 
 // ═══════════════════════════════════════════════════════
 //  EXPORT TO EXCEL (CSV-based, opens in Excel)
@@ -3428,14 +3552,11 @@ async function quickGistSave(){
   }
   if(lbl) lbl.textContent = '⏳ שומר...';
   if(btn) btn.disabled = true;
-  try {
-    await gistSave(true);
-    if(lbl) lbl.textContent = '✅ נשמר!';
-    setTimeout(()=>{ if(lbl) lbl.textContent='שמור ל-Gist'; if(btn) btn.disabled=false; }, 2000);
-  } catch(e) {
-    if(lbl) lbl.textContent = '❌ שגיאה';
-    setTimeout(()=>{ if(lbl) lbl.textContent='שמור ל-Gist'; if(btn) btn.disabled=false; }, 2000);
-  }
+  let ok = false;
+  try { ok = await gistSave(false); } catch(e){ _gistLastMsg = e.message; }
+  if(lbl) lbl.textContent = ok ? '✅ נשמר!' : '❌ לא נשמר';
+  if(!ok && _gistLastMsg && _gistLastMsg!=='השמירה בוטלה') alert('השמירה ל-Gist נכשלה:\n'+_gistLastMsg);
+  setTimeout(()=>{ if(lbl) lbl.textContent=_cloudLabel; if(btn) btn.disabled=false; }, 2500);
 }
 
 async function quickGistPull(){
@@ -3457,16 +3578,76 @@ async function quickGistPull(){
   }
 }
 
-let _gistSyncTimer = null;
+let _gistSyncTimer = null, _gistDirty = false, _gistSaving = false, _gistSuppress = false;
+let _gistLastMsg = '', _cloudLabel = 'שמור ל-Gist', _lastRemoteCheck = 0;
+const GIST_LAST_KEY = 'ia_gist_last'; // exportedAt of the Gist version THIS device last loaded or saved
+
+function setCloudLabel(t){
+  _cloudLabel = t;
+  const el = document.getElementById('navGistLabel');
+  if(el) el.textContent = t;
+}
+function nowHM(){ return new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}); }
+
 function scheduleGistSync(){
-  // Only auto-sync if token and gist ID are configured
+  if(_gistSuppress) return;                       // changes caused by a Gist load must not be re-saved
   if(!getGistToken()||!getGistId()) return;
+  _gistDirty = true;
   clearTimeout(_gistSyncTimer);
-  _gistSyncTimer = setTimeout(async()=>{
-    try{
-      await gistSave(true); // silent=true: no status message
-    }catch(e){}
-  }, 3000); // 3 second debounce
+  _gistSyncTimer = setTimeout(flushGistSync, 2000);
+}
+async function flushGistSync(){
+  clearTimeout(_gistSyncTimer);
+  if(!_gistDirty) return;
+  if(_gistSaving){ _gistSyncTimer = setTimeout(flushGistSync, 1500); return; }
+  _gistSaving = true;
+  try{ await gistSave(true); }
+  catch(e){ setCloudLabel('⚠ לא נשמר'); }
+  finally{ _gistSaving = false; }
+}
+// Save immediately when the page is hidden / closed (iOS freezes timers in the background)
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='hidden'){ if(_gistDirty) flushGistSync(); }
+  else checkRemoteNewer();
+});
+window.addEventListener('pagehide', ()=>{ if(_gistDirty) flushGistSync(); });
+
+async function checkRemoteNewer(){
+  if(!getGistId() || _gistDirty || _gistSaving) return;
+  if(Date.now()-_lastRemoteCheck < 30000) return;
+  _lastRemoteCheck = Date.now();
+  try{
+    const remote = await gistFetchRemote();
+    if(remote) mergeMaCache(remote._cloudMa);
+    const ts = remote && remote.exportedAt || '';
+    if(ts && ts !== LS.get(GIST_LAST_KEY,'')) setCloudLabel('⚠ יש שינוי ב-Gist');
+  }catch(e){}
+}
+setTimeout(checkRemoteNewer, 4000);
+
+async function gistFetchRemote(){
+  const gistId = getGistId(), token = getGistToken();
+  if(!gistId){ const e = new Error('חסר Gist ID'); throw e; }
+  const url = 'https://api.github.com/gists/'+gistId+'?_='+Date.now();   // cache-buster: GitHub lets browsers cache this for a minute
+  let res = await fetch(url, { cache:'no-store', headers: token ? {Authorization:'token '+token} : {} });
+  const firstStatus = res.status;
+  if(!res.ok && token) res = await fetch(url, { cache:'no-store' });
+  if(!res.ok){
+    let msg=''; try{ msg=(await res.json()).message||''; }catch(x){}
+    const e = new Error(`שגיאה ${firstStatus}${msg?': '+msg:''} (ללא טוקן: ${res.status})`);
+    e.status = firstStatus; throw e;
+  }
+  const gist = await res.json();
+  const f = gist.files && gist.files['investment_data.json'];
+  if(!f) return null;
+  let raw = f.content;
+  if(f.truncated && f.raw_url){ raw = await (await fetch(f.raw_url, {cache:'no-store'})).text(); }
+  const d = raw ? JSON.parse(raw) : null;
+  try{
+    const sf = gist.files['alert_state.json'];
+    if(d && sf && sf.content){ const st = JSON.parse(sf.content); if(st && st.ma) d._cloudMa = st.ma; }
+  }catch(x){}
+  return d;
 }
 function getGistToken(){ return LS.get('ia_gist_token',''); }
 function getGistId()   { return LS.get('ia_gist_id',''); }
@@ -3492,6 +3673,7 @@ function gistPayload(){
     journal:    loadJournal(),
     memory:     loadMemory(),
     empshares:  loadEmpShares(),
+    maCache:    loadMaCache(),
     rates:      getRates(),
     exportedAt: new Date().toISOString(),
     version:    APP_VERSION
@@ -3506,15 +3688,46 @@ function setGistStatus(msg, color){
   el.textContent = msg;
 }
 
-async function gistSave(silent=false){
+async function gistSave(silent=false, force=false){
+  _gistLastMsg = '';
   const token = getGistToken();
-  if(!token){ if(!silent) setGistStatus('⚠ חסר GitHub Token — הכנס למעלה', 'red'); return; }
+  if(!token){ _gistLastMsg='חסר GitHub Token — הכנס בהגדרות'; if(!silent) setGistStatus('⚠ '+_gistLastMsg, 'red'); setCloudLabel('⚠ חסר טוקן'); return false; }
   if(!silent) setGistStatus('⏳ שומר ל-Gist...', 'blue');
   const gistId = getGistId();
+
+  // Overwrite protection: refuse to silently replace a Gist version this device never saw
+  if(gistId && !force){
+    try{
+      const remote = await gistFetchRemote();
+      const remoteTs = remote && remote.exportedAt || '';
+      if(remoteTs && remoteTs !== LS.get(GIST_LAST_KEY,'')){
+        if(silent){
+          _gistLastMsg = 'ב-Gist יש גרסה שהמכשיר הזה לא טען. לחץ "משוך עדכונים" קודם.';
+          setCloudLabel('⚠ יש שינוי ב-Gist');
+          return false;
+        }
+        const when = remoteTs.slice(0,16).replace('T',' ');
+        if(!confirm('ב-Gist יש גרסה ('+when+') שהמכשיר הזה עוד לא טען — ייתכן שנשמרה ממכשיר אחר.\nאם תמשיך היא תידרס.\n\nאישור = לדרוס אותה\nביטול = לא לשמור (ואז לחץ "משוך עדכונים")')){
+          _gistLastMsg = 'השמירה בוטלה';
+          setGistStatus('השמירה בוטלה — לחץ "טען מ-Gist" כדי למשוך את הגרסה החדשה', 'gray');
+          setCloudLabel('⚠ יש שינוי ב-Gist');
+          return false;
+        }
+      }
+    }catch(e){
+      _gistLastMsg = 'לא ניתן לבדוק את ה-Gist: '+e.message;
+      if(!silent) setGistStatus('❌ '+_gistLastMsg, 'red');
+      setCloudLabel('⚠ לא נשמר');
+      return false;
+    }
+  }
+
+  const payload = gistPayload();
+  _gistDirty = false;   // anything changed after this point re-marks it dirty
   const body = {
     description: 'InvestmentAgent data backup',
     public: false,
-    files: { 'investment_data.json': { content: JSON.stringify(gistPayload(), null, 2) } }
+    files: { 'investment_data.json': { content: JSON.stringify(payload, null, 2) } }
   };
   try {
     let url = 'https://api.github.com/gists';
@@ -3525,47 +3738,56 @@ async function gistSave(silent=false){
       headers: { 'Authorization': 'token '+token, 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
-    if(!res.ok){ let e={}; try{ e=await res.json(); }catch(x){} if(!silent) setGistStatus(`❌ שגיאה ${res.status}${e.message ? ': '+e.message : ''}`, 'red'); return; }
+    if(!res.ok){
+      let e={}; try{ e=await res.json(); }catch(x){}
+      _gistDirty = true;
+      _gistLastMsg = `שגיאה ${res.status}${e.message ? ': '+e.message : ''}`;
+      if(!silent) setGistStatus('❌ '+_gistLastMsg, 'red');
+      setCloudLabel('⚠ לא נשמר ('+res.status+')');
+      return false;
+    }
     const data = await res.json();
     LS.set('ia_gist_id', data.id);
+    LS.set(GIST_LAST_KEY, payload.exportedAt);
     const el = document.getElementById('gistId');
     if(el) el.value = data.id;
     if(!silent) setGistStatus('✅ נשמר בהצלחה ב-Gist! ID: '+data.id, 'green');
+    setCloudLabel('☁ נשמר '+nowHM());
+    return true;
   } catch(e) {
-    if(!silent) setGistStatus('❌ שגיאת רשת: '+e.message, 'red');
+    _gistDirty = true;
+    _gistLastMsg = 'שגיאת רשת: '+e.message;
+    if(!silent) setGistStatus('❌ '+_gistLastMsg, 'red');
+    setCloudLabel('⚠ לא נשמר');
+    return false;
   }
 }
 
 async function gistLoad(){
-  const token = getGistToken();
   const gistId = getGistId();
   if(!gistId){ setGistStatus('⚠ חסר Gist ID — שמור קודם ממכשיר אחר', 'red'); return false; }
   if(!confirm('טען נתונים מה-Gist? הנתונים הנוכחיים יוחלפו.')) return false;
   setGistStatus('⏳ טוען מ-Gist...', 'blue');
   try {
-    const url = 'https://api.github.com/gists/'+gistId;
-    // Reading does not need a token. Try with the token first; if GitHub rejects it, retry without.
-    let res = await fetch(url, token ? { headers: { 'Authorization': 'token '+token } } : {});
-    let firstStatus = res.status;
-    if(!res.ok && token){ res = await fetch(url); }
-    if(!res.ok){
-      let msg = ''; try{ msg = (await res.json()).message || ''; }catch(e){}
-      setGistStatus(`❌ שגיאה ${firstStatus}${msg ? ': '+msg : ''} (ללא טוקן: ${res.status})`, 'red');
-      return false;
-    }
-    const gist = await res.json();
-    const raw = gist.files?.['investment_data.json']?.content;
-    if(!raw){ setGistStatus('❌ לא נמצא קובץ investment_data.json ב-Gist', 'red'); return false; }
-    const d = JSON.parse(raw);
+    const d = await gistFetchRemote();
+    if(!d){ setGistStatus('❌ לא נמצא קובץ investment_data.json ב-Gist', 'red'); return false; }
     // Backup before overwrite
     try { LS.set('ia_auto_backup', { ...gistPayload(), ts: new Date().toISOString() }); } catch(e){}
-    if(d.securities) saveSecurities(d.securities);
-    if(d.insurance)  saveInsurance(d.insurance);
-    if(d.overview)   saveOverview(d.overview);
-    if(d.journal)    saveJournal(d.journal);
-    if(d.memory)     saveMemory(d.memory);
-    if(d.empshares)  saveEmpShares(d.empshares);
-    if(d.rates)      LS.set('ia_rates', d.rates);
+    _gistSuppress = true;           // loading must not trigger an auto-save back to the Gist
+    try{
+      if(d.securities) saveSecurities(d.securities);
+      if(d.insurance)  saveInsurance(d.insurance);
+      if(d.overview)   saveOverview(d.overview);
+      if(d.journal)    saveJournal(d.journal);
+      if(d.memory)     saveMemory(d.memory);
+      if(d.empshares)  saveEmpShares(d.empshares);
+      if(d.rates)      LS.set('ia_rates', d.rates);
+    } finally { _gistSuppress = false; }
+    mergeMaCache(d.maCache); mergeMaCache(d._cloudMa);
+    clearTimeout(_gistSyncTimer);
+    _gistDirty = false;
+    if(d.exportedAt) LS.set(GIST_LAST_KEY, d.exportedAt);
+    setCloudLabel('☁ מעודכן '+nowHM());
     setGistStatus('✅ נטען בהצלחה! (גרסת קובץ: '+(d.version||'?')+', '+(d.exportedAt||'').slice(0,16)+')', 'green');
     refreshAll();
     renderInsurance();
@@ -3574,7 +3796,7 @@ async function gistLoad(){
     renderEmpShares();
     return true;
   } catch(e) {
-    setGistStatus('❌ שגיאה: '+e.message, 'red');
+    setGistStatus('❌ '+e.message, 'red');
     return false;
   }
 }
@@ -3878,7 +4100,7 @@ function checkSetupNeeded(){
 // ═══════════════════════════════════════════════════════
 
 const loadEmpShares = () => LS.get('ia_empshares', []);
-const saveEmpShares = (d) => LS.set('ia_empshares', d);
+const saveEmpShares = (d) => { LS.set('ia_empshares', d); scheduleGistSync(); };
 
 // Seed with Udi's actual data from Excel
 function seedEmpShares(){
@@ -3993,41 +4215,37 @@ function renderEmpShares(){
 
 function updateEmpStats(){
   const all = loadEmpShares();
-  const rates = getRates();
+  const fmtN = n => Math.round(n).toLocaleString('en-US');
+  const qtyHtml = n => `<span class="es-num">${fmtN(n)}</span><span class="es-unit">יח.</span>`;
+  const eurHtml = n => `<span class="es-unit">€</span><span class="es-num">${fmtN(n)}</span>`;
+  const priceHtml = p => `<span class="es-unit">€</span><span class="es-num">${p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`;
+  const sumQty = rows => rows.reduce((t,r)=>t+(+r.qtyVest||0),0);
+  const setHtml = (id,h) => { const el=document.getElementById(id); if(el) el.innerHTML=h; };
 
-  ['SDX','PLX'].forEach(acc => {
-    const ticker = acc==='SDX'?'SW.PA':'PLXP.XC';
-    const avail = all.filter(r=>r.account===acc&&r.status==='הבשיל').reduce((s,r)=>s+r.qtyVest,0);
-    const quote = quoteCache.get(ticker);
-    const price = quote?.data?.price||0;
-    const chgPct = quote?.data?.changePct||0;
-    const totalEUR = avail * price;
-    const totalILS = totalEUR * (rates.EUR||4.1);
+  const priceOf = ticker => quoteCache.get(ticker)?.data?.price || 0;
 
-    const prefix = acc.toLowerCase();
-    const qEl  = document.getElementById(prefix+'AvailQty');
-    const vEl  = document.getElementById(prefix+'AvailVal');
-    const pEl  = document.getElementById(prefix+'CurrentPrice');
-    const pcEl = document.getElementById(prefix+'PriceChg');
-    const tEl  = document.getElementById(prefix+'TotalVal');
-    const iEl  = document.getElementById(prefix+'TotalILS');
+  // SDX
+  const sdxRows   = all.filter(r=>r.account==='SDX');
+  const sdxAvail  = sumQty(sdxRows.filter(r=>r.status==='הבשיל'));
+  const sdxUnv    = sumQty(sdxRows.filter(r=>r.status==='טרם הבשיל'));
+  const sdxUnvGu  = sumQty(sdxRows.filter(r=>r.status==='טרם הבשיל' && r.type==='מובטח'));
+  const sdxPrice  = priceOf('SW.PA');
+  const wait = '<span class="es-unit">טוען...</span>';
+  setHtml('sdxAvailQty', qtyHtml(sdxAvail));
+  setHtml('sdxAvailVal', sdxPrice ? eurHtml(sdxAvail*sdxPrice) : wait);
+  setHtml('sdxAvailPrice', sdxPrice ? priceHtml(sdxPrice) : wait);
+  setHtml('sdxUnvQty', qtyHtml(sdxUnv));
+  setHtml('sdxUnvVal', sdxPrice ? eurHtml(sdxUnv*sdxPrice) : wait);
+  setHtml('sdxUnvPrice', sdxPrice ? priceHtml(sdxPrice) : wait);
+  const gEl = document.getElementById('sdxUnvGuar');
+  if(gEl) gEl.textContent = 'מתוכן מובטח: ' + fmtN(sdxUnvGu) + ' יח.';
 
-    if(qEl)  qEl.textContent  = avail.toLocaleString() + ' יח.';
-    if(vEl)  vEl.textContent  = ticker;
-    if(pEl)  pEl.textContent  = price ? '€'+price.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'טוען...';
-    if(pcEl) {
-      if(price){
-        const sign = chgPct>=0?'+':'';
-        pcEl.textContent = sign+chgPct.toFixed(2)+'%';
-        pcEl.style.color = chgPct>=0?'var(--green)':'var(--red)';
-      } else {
-        pcEl.textContent = 'EUR';
-        pcEl.style.color = '';
-      }
-    }
-    if(tEl)  tEl.textContent  = price ? '€'+totalEUR.toLocaleString('en',{maximumFractionDigits:0}) : 'טוען...';
-    if(iEl)  iEl.textContent  = price ? fmtILS(totalILS,0) : '—';
-  });
+  // PLX (available only — no new grants)
+  const plxAvail = sumQty(all.filter(r=>r.account==='PLX' && r.status==='הבשיל'));
+  const plxPrice = priceOf('PLXP.XC');
+  setHtml('plxAvailQty', qtyHtml(plxAvail));
+  setHtml('plxAvailVal', plxPrice ? eurHtml(plxAvail*plxPrice) : wait);
+  setHtml('plxAvailPrice', plxPrice ? priceHtml(plxPrice) : wait);
 }
 
 function openAddEmpShareModal(){
