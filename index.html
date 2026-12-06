@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<title>Investment Agent v45.1</title>
+<title>Investment Agent v46</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
 <!-- iPhone PWA -->
@@ -354,7 +354,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   ">
     <div style="font-size:40px;margin-bottom:8px">📈</div>
     <div style="font-size:22px;font-weight:700;color:#0d1e35;margin-bottom:4px">Invest<span style="color:#1460ae">.</span>Agent</div>
-    <div style="font-family:monospace;font-size:11px;color:#7a9ab8;margin-bottom:28px;letter-spacing:.1em">PORTFOLIO · v45.1</div>
+    <div style="font-family:monospace;font-size:11px;color:#7a9ab8;margin-bottom:28px;letter-spacing:.1em">PORTFOLIO · v46</div>
 
     <div style="text-align:right;margin-bottom:6px">
       <label style="font-size:12px;color:#3a5470;font-weight:600">סיסמה</label>
@@ -429,7 +429,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 <div class="sidebar" id="sidebar">
   <div class="logo">
     <div class="logo-name">Invest<span class="logo-dot">.</span>Agent</div>
-    <div class="logo-sub">PORTFOLIO · v45.1</div>
+    <div class="logo-sub">PORTFOLIO · v46</div>
   </div>
   <div class="nav">
     <div class="nav-section">ראשי</div>
@@ -1041,7 +1041,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <button class="btn btn-ghost" onclick="importAllData()">📥 ייבוא נתונים (JSON)</button>
         <button class="btn btn-red" onclick="resetAllData()">🗑 איפוס מלא</button>
       </div>
-      <div style="margin-top:12px;font-size:12px;color:var(--t3)">גרסת אפליקציה: <span id="appVerLabel">v45.1</span> · נתונים נשמרים מקומית + Gist אם מוגדר</div>
+      <div style="margin-top:12px;font-size:12px;color:var(--t3)">גרסת אפליקציה: <span id="appVerLabel">v46</span> · נתונים נשמרים מקומית + Gist אם מוגדר</div>
     </div>
   </div>
 </div>
@@ -1356,7 +1356,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 // ═══════════════════════════════════════════════════════
 //  CONFIG & API KEYS (hardcoded + user override)
 // ═══════════════════════════════════════════════════════
-const APP_VERSION = 'v45.1';
+const APP_VERSION = 'v46';
 document.addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('appVerLabel'); if(el) el.textContent=APP_VERSION;});
 const REFRESH_INTERVAL = 60;
 const CLAUDE_MODEL = 'claude-sonnet-4-20250514';
@@ -1878,7 +1878,9 @@ async function refreshAll(){
   await Promise.all(securities.map(async s=>{
     try{
       // Securities without a live feed (Israeli funds/bonds imported from the bank file) use the price stored from the file
-      const q = s.noLive ? {price:s.manualPrice, change:0, changePct:0, isStale:true, cachedAt:s.priceDate||''} : await fetchQuote(s.ticker);
+      let q = s.noLive ? {price:s.manualPrice, change:0, changePct:0, isStale:true, cachedAt:s.priceDate||''} : await fetchQuote(s.ticker);
+      // No live quote at all (e.g. some European tickers) -> fall back to the price from the bank file. A live quote always wins.
+      if(!s.noLive && (!q || q.price==null) && s.bankPrice>0) q = {price:s.bankPrice, change:0, changePct:0, isStale:true, fromFile:true, cachedAt:'מהקובץ '+(s.bankPriceDate||'')};
       const idx=portfolioData.findIndex(r=>r.id===s.id);
       if(idx===-1)return;
       const avg=secAvgCost(s),qty=secTotalQty(s),cost=secTotalCost(s);
@@ -1941,13 +1943,19 @@ function updateDashStats(held){
   const totCostILS=held.reduce((s,r)=>s+toILS(r.totalCost,r.currency),0);
   const totPL=totValILS-totCostILS;
   const totPct=totCostILS>0?(totPL/totCostILS)*100:0;
-  const dayChg=held.reduce((s,r)=>s+(r.quote?.change||0)*r.totalQty*(r.currency==='USD'?getRates().USD:r.currency==='EUR'?getRates().EUR:1),0);
+  // Daily change only for securities with a live quote today (Israeli / file-priced ones do not move intraday)
+  const liveRows = held.filter(r=>!r.noLive && !r.isStale && r.quote && r.quote.change!=null);
+  const dayChg = liveRows.reduce((s,r)=>s+toILS(r.quote.change*r.totalQty, r.currency),0);
+  const liveVal = liveRows.reduce((s,r)=>s+(r.marketVal!=null?toILS(r.marketVal,r.currency):0),0);
+  const dayPct = (liveVal-dayChg)>0 ? dayChg/(liveVal-dayChg)*100 : null;
   document.getElementById('statSecVal').textContent=fmtILS(totValILS);
   const accLabel = currentFilterAccount==='all'?held.length+' ניירות':'חשבון '+currentFilterAccount+' · '+held.length+' ניירות';
   document.getElementById('statSecPos').textContent=accLabel;
   const plEl=document.getElementById('statPL');plEl.textContent=fmtILS(totPL);plEl.className='stat-val '+clsPL(totPL);
   const pctEl=document.getElementById('statPLpct');pctEl.textContent=fmtPct(totPct);pctEl.className='stat-sub '+clsPL(totPct);
   const dayEl=document.getElementById('statDay');dayEl.textContent=fmtILS(dayChg);dayEl.className='stat-val '+clsPL(dayChg);
+  const daySub=dayEl.parentElement.querySelector('.stat-sub');
+  if(daySub) daySub.textContent=(dayPct!=null?fmtPct(dayPct)+' · ':'')+liveRows.length+' מתוך '+held.length+' ניירות עם מחיר חי';
 }
 
 function applyAccountFilter(){
@@ -2036,6 +2044,12 @@ function filterAccount(acc){
 
 function rsiCol(r){if(r>75)return'var(--red)';if(r>60)return'var(--yellow)';if(r<30)return'var(--blue)';return'var(--green)';}
 
+// Name cell: Israeli (snapshot-managed) securities show the NAME big and the bank number small; others keep ticker + name
+function secNameCell(r){
+  if(r.noLive) return `<div style="font-weight:700;font-size:13px">${r.name||r.ticker}</div><div style="font-size:10px;color:var(--t3);direction:ltr;text-align:right">${r.isin||r.ticker}</div>`;
+  return `<div style="font-weight:700;direction:ltr">${r.ticker}</div><div style="font-size:11px;color:var(--t3)">${r.name||''}</div>`;
+}
+
 function renderHoldings(rows){
   const tbody=document.getElementById('holdingsBody');
   if(!rows.length){tbody.innerHTML='<tr><td colspan="16" style="text-align:center;padding:40px;color:var(--t3)">אין אחזקות</td></tr>';return;}
@@ -2068,7 +2082,7 @@ function renderHoldings(rows){
     const ann=r.approxDate?null:annualizedReturn(r.ret,days);
     return`<tr onclick="openDetail('${r.ticker}')">
       <td onclick="event.stopPropagation()" style="width:60px"><div style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm" onclick="openEditSecurityModal('${r.id}')" title="עריכה">✏</button></div></td>
-      <td><div style="font-weight:700">${r.ticker}</div><div style="font-size:11px;color:var(--t3)">${r.name||''}</div></td>
+      <td>${secNameCell(r)}</td>
       <td><span class="badge b-blue">${r.account||'—'}</span></td>
       <td class="t-mono">${r.totalQty||0}</td>
       <td><span class="badge b-gray">${r.currency}</span></td>
@@ -2148,7 +2162,7 @@ function renderPortfolioFull(rows){
     const layerCount=r.layers?.length||0;
     return`<tr onclick="openDetail('${r.ticker}')">
       <td onclick="event.stopPropagation()" style="width:60px"><div style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm" onclick="openEditSecurityModal('${r.id}')" title="עריכה">✏</button></div></td>
-      <td><div style="font-weight:700;direction:ltr">${r.ticker}</div><div style="font-size:11px;color:var(--t3)">${r.name||''}</div></td>
+      <td>${secNameCell(r)}</td>
       <td style="font-size:11px" class="t-mono">${r.isin||'—'}</td>
       <td><span class="badge b-blue">${r.account||'—'}</span></td>
       <td><span class="badge b-gray">${r.currency}</span></td>
@@ -2169,7 +2183,25 @@ function renderPortfolioFull(rows){
       <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openLayersModal('${r.id}')" style="font-size:11px">${layerCount} שכבות</button></td>
       
     </tr>`;
-  }).join('');
+  }).join('') + portfolioTotalsRow(filtered);
+}
+
+// Totals row (in ILS) for the securities currently shown
+function portfolioTotalsRow(rows){
+  const priced = rows.filter(r=>r.marketVal!=null);
+  const val  = priced.reduce((a,r)=>a+toILS(r.marketVal,r.currency),0);
+  const cost = priced.reduce((a,r)=>a+toILS(r.totalCost,r.currency),0);
+  const pl = val-cost, pct = cost>0 ? pl/cost*100 : null;
+  const missing = rows.length-priced.length;
+  const lbl = (currentPortfolioTab==='all'?'כל החשבונות':'חשבון '+currentPortfolioTab)+' · '+rows.length+' ניירות';
+  return `<tr style="background:rgba(120,140,170,.12);font-weight:700;cursor:default">
+      <td colspan="8" style="padding:12px 10px">סה"כ — ${lbl}${missing?` <span style="font-weight:400;font-size:11px;color:var(--t3)">(${missing} ללא מחיר — לא נכללים)</span>`:''}</td>
+      <td class="t-mono">${fmtILS(val,0)}</td>
+      <td class="t-mono">${fmtILS(cost,0)}</td>
+      <td class="t-mono ${clsPL(pl)}">${fmtILS(pl,0)}</td>
+      <td class="t-mono ${clsPL(pct)}">${pct!=null?fmtPct(pct):'—'}</td>
+      <td colspan="8" style="font-weight:400;font-size:11px;color:var(--t3)">הסכומים בש"ח</td>
+    </tr>`;
 }
 
 function renderWatchlistFull(rows){
@@ -3460,6 +3492,7 @@ function applyBankPlan(){
     }
     // matched with a file row
     if(!s.isin){ s.isin = r.it.num; st.isin++; }
+    if(!s.noLive && r.it.price>0){ s.bankPrice = r.it.price; s.bankPriceDate = r.date; }   // fallback price only; layers/tickers untouched
     if(s.noLive){                                    // snapshot-managed (Israeli) holding: keep in step with the file
       s.manualPrice = r.it.price; s.priceDate = r.date;
       if(r.kind==='diff'){ s.layers = [{ date:r.date, qty:r.it.qty, price:r.it.cost, payCurrency:'ILS', fee:0, exchangeRate:1 }]; s.sellLayers = []; st.synced++; }
