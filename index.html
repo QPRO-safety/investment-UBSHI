@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<title>Investment Agent v45</title>
+<title>Investment Agent v45.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
 <!-- iPhone PWA -->
@@ -354,7 +354,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   ">
     <div style="font-size:40px;margin-bottom:8px">📈</div>
     <div style="font-size:22px;font-weight:700;color:#0d1e35;margin-bottom:4px">Invest<span style="color:#1460ae">.</span>Agent</div>
-    <div style="font-family:monospace;font-size:11px;color:#7a9ab8;margin-bottom:28px;letter-spacing:.1em">PORTFOLIO · v45</div>
+    <div style="font-family:monospace;font-size:11px;color:#7a9ab8;margin-bottom:28px;letter-spacing:.1em">PORTFOLIO · v45.1</div>
 
     <div style="text-align:right;margin-bottom:6px">
       <label style="font-size:12px;color:#3a5470;font-weight:600">סיסמה</label>
@@ -429,7 +429,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 <div class="sidebar" id="sidebar">
   <div class="logo">
     <div class="logo-name">Invest<span class="logo-dot">.</span>Agent</div>
-    <div class="logo-sub">PORTFOLIO · v45</div>
+    <div class="logo-sub">PORTFOLIO · v45.1</div>
   </div>
   <div class="nav">
     <div class="nav-section">ראשי</div>
@@ -1041,7 +1041,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         <button class="btn btn-ghost" onclick="importAllData()">📥 ייבוא נתונים (JSON)</button>
         <button class="btn btn-red" onclick="resetAllData()">🗑 איפוס מלא</button>
       </div>
-      <div style="margin-top:12px;font-size:12px;color:var(--t3)">גרסת אפליקציה: <span id="appVerLabel">v45</span> · נתונים נשמרים מקומית + Gist אם מוגדר</div>
+      <div style="margin-top:12px;font-size:12px;color:var(--t3)">גרסת אפליקציה: <span id="appVerLabel">v45.1</span> · נתונים נשמרים מקומית + Gist אם מוגדר</div>
     </div>
   </div>
 </div>
@@ -1356,7 +1356,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 // ═══════════════════════════════════════════════════════
 //  CONFIG & API KEYS (hardcoded + user override)
 // ═══════════════════════════════════════════════════════
-const APP_VERSION = 'v45';
+const APP_VERSION = 'v45.1';
 document.addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('appVerLabel'); if(el) el.textContent=APP_VERSION;});
 const REFRESH_INTERVAL = 60;
 const CLAUDE_MODEL = 'claude-sonnet-4-20250514';
@@ -3283,7 +3283,14 @@ let _bankPlan = null;
 const BANK_ALIASES = [ [/ARISTA NETWORKS/i,'ANET'], [/ALPHABET/i,'GOOG'] ];   // bank name -> app ticker (only when the bank number is not stored in the app yet)
 function bkEsc(t){ return String(t==null?'':t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function bkAliasTicker(name){ for(const [re,t] of BANK_ALIASES) if(re.test(name)) return t; return ''; }
-function bkAccountFromFile(fname){ const m = String(fname||'').match(/[אבגד]/); return m ? m[0] : ''; }
+function bkAccountFromFile(fname){
+  // Names like "תיק עדכני - חשבון ג.xlsx", "ג.xlsx" or "ב (1).xlsx". Never just "first א/ב/ג/ד anywhere" — "עדכני" contains ד.
+  const n = String(fname||'').replace(/\.[^.]*$/,'').trim();
+  let m = n.match(/חשבון\s*[-–:]?\s*([אבגד])(?![א-ת])/); if(m) return m[1];
+  m = n.match(/(?:^|[\s\-_(])([אבגד])\s*(?:\(\d+\))?$/); if(m) return m[1];
+  m = n.match(/^([אבגד])(?![א-ת])/); if(m) return m[1];
+  return '';
+}
 function bkNum(v){ if(typeof v==='number') return v; const n = parseFloat(String(v==null?'':v).replace(/,/g,'')); return isNaN(n) ? 0 : n; }
 function bkFmt(n){ return Number(n).toLocaleString('en-US',{maximumFractionDigits:2}); }
 function bkGuessCurrency(fx){
@@ -3365,7 +3372,11 @@ async function handleBankImport(input){
     for(const f of files){
       const wb = XLSX.read(await bkReadFile(f), {type:'array'});
       const {date, items} = parseBankWorkbook(wb);
-      const account = bkAccountFromFile(f.name) || document.getElementById('importAccount').value;
+      let account = bkAccountFromFile(f.name);
+      if(!account){
+        if(files.length>1) throw new Error('לא הצלחתי לזהות את החשבון משם הקובץ "'+f.name+'". שנה את השם כך שיכלול "חשבון ג" (או א/ב/ד), או ייבא קובץ אחד בכל פעם עם בחירת החשבון למעלה.');
+        account = document.getElementById('importAccount').value;
+      }
       parsed.push({ file:f.name, account, date, items });
     }
     _bankPlan = { files:parsed, rows: buildBankPlan(parsed) };
@@ -3410,7 +3421,10 @@ function renderBankPlan(){
     } else html += `<div style="font-size:12px;color:var(--green)">✓ אין שינויים בחשבון הזה</div>`;
     html += `</div>`;
   }
-  html += `<div style="display:flex;gap:8px"><button class="btn btn-green" onclick="applyBankPlan()">✅ אשר ייבוא</button><button class="btn btn-ghost" onclick="cancelBankPlan()">ביטול</button></div>`;
+  const hasDup = accs.some(a=>_bankPlan.files.filter(f=>f.account===a).length>1);
+  html += hasDup
+    ? `<div class="errbox" style="margin-bottom:8px">יש יותר מקובץ אחד לאותו חשבון, ולכן האישור חסום. בדוק את שמות הקבצים, או ייבא קובץ אחד בכל פעם.</div><button class="btn btn-ghost" onclick="cancelBankPlan()">ביטול</button>`
+    : `<div style="display:flex;gap:8px"><button class="btn btn-green" onclick="applyBankPlan()">✅ אשר ייבוא</button><button class="btn btn-ghost" onclick="cancelBankPlan()">ביטול</button></div>`;
   status.innerHTML = html;
 }
 function cancelBankPlan(){ _bankPlan = null; document.getElementById('importStatus').innerHTML = ''; const fi = document.getElementById('bankFileInput'); if(fi) fi.value=''; }
